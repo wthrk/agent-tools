@@ -66,6 +66,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### ⚠ BREAKING CHANGES
+
+- CLI scope reduced to sync/validation workflows. Removed commands: `build`, `update`, `rebase`, `startup`, `start`, `claude`, `codex`, `use`, `profiles`, `current`, `runpod`.
+- `config.yaml` no longer accepts deprecated operational keys such as `auto_update_on_startup`; loading fails with a migration error.
+
+
 ## [0.1.0](https://github.com/wthrk/agent-tools/releases/tag/v0.1.0) - 2026-02-01
 
 ### Other
