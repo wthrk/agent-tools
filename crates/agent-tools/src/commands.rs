@@ -1,16 +1,7 @@
-pub mod build;
 pub mod cleanup;
-pub mod current;
 pub mod init;
 pub mod link;
-pub mod profile;
-pub mod rebase;
-pub mod runpod;
 pub mod skill;
-pub mod start;
-pub mod startup;
 pub mod status;
 pub mod sync;
 pub mod unlink;
-pub mod update;
-pub mod vcs;

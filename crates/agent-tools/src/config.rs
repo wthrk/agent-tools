@@ -52,18 +52,10 @@ pub struct Config {
     /// Claude MCP servers synced via `claude mcp` user scope
     #[serde(default)]
     pub claude_mcp_servers: HashMap<String, McpServerConfig>,
-
-    /// Auto-update agent-tools on startup (fetch + rebuild if updates available)
-    #[serde(default = "default_true")]
-    pub auto_update_on_startup: bool,
 }
 
 fn default_config_version() -> u32 {
     1
-}
-
-fn default_true() -> bool {
-    true
 }
 
 impl Default for Config {
@@ -77,7 +69,6 @@ impl Default for Config {
             manage_hooks: false,
             manage_codex_config: false,
             claude_mcp_servers: HashMap::new(),
-            auto_update_on_startup: true,
         }
     }
 }
@@ -90,6 +81,8 @@ impl Config {
 
         let content = fs::read_to_string(path)
             .with_context(|| format!("Failed to read config file: {}", path.display()))?;
+
+        validate_no_deprecated_keys(&content, path)?;
 
         let config: Config = serde_yaml::from_str(&content)
             .with_context(|| format!("Failed to parse config file: {}", path.display()))?;
@@ -111,6 +104,40 @@ impl Config {
 
         Ok(())
     }
+}
+
+fn validate_no_deprecated_keys(content: &str, path: &Path) -> Result<()> {
+    let value: serde_yaml::Value = serde_yaml::from_str(content)
+        .with_context(|| format!("Failed to parse config file: {}", path.display()))?;
+    let Some(map) = value.as_mapping() else {
+        return Ok(());
+    };
+
+    let deprecated = [
+        "auto_update_on_startup",
+        "profiles",
+        "current",
+        "startup",
+        "runpod",
+    ];
+
+    let mut found = Vec::new();
+    for key in deprecated {
+        let yaml_key = serde_yaml::Value::String(key.to_string());
+        if map.contains_key(&yaml_key) {
+            found.push(key);
+        }
+    }
+
+    if found.is_empty() {
+        return Ok(());
+    }
+
+    bail!(
+        "Deprecated config key(s) in {}: {}. Remove them and use sync-focused settings only.",
+        path.display(),
+        found.join(", ")
+    );
 }
 
 /// Maximum length for skill names to prevent filesystem issues.

@@ -61,26 +61,6 @@ impl TestEnv {
         fs::write(self.agent_tools_home.join("settings.json"), content).unwrap();
     }
 
-    /// Create a Claude template profile under templates/claude/<name>/
-    pub fn create_claude_profile(&self, name: &str, config_yaml: &str, settings_json: &str) {
-        let profile_dir = self.agent_tools_home.join("templates/claude").join(name);
-        fs::create_dir_all(&profile_dir).unwrap();
-        fs::write(profile_dir.join("config.yaml"), config_yaml).unwrap();
-        fs::write(profile_dir.join("settings.json"), settings_json).unwrap();
-    }
-
-    /// Create a Codex template profile under templates/codex/<name>/
-    pub fn create_codex_profile(&self, name: &str, codex_config_toml: &str) {
-        let profile_dir = self.agent_tools_home.join("templates/codex").join(name);
-        fs::create_dir_all(profile_dir.join("agents")).unwrap();
-        fs::write(profile_dir.join("config.toml"), codex_config_toml).unwrap();
-        fs::write(
-            profile_dir.join("agents/worker.toml"),
-            "model_reasoning_effort = \"medium\"\n",
-        )
-        .unwrap();
-    }
-
     /// Get a command configured for this test environment
     #[allow(deprecated)]
     pub fn cmd(&self) -> Command {

@@ -2,8 +2,6 @@
 //!
 //! Tests are organized by command/feature:
 //! - basic: version, help
-//! - build: build command
-//! - update: update command
 //! - skill_list: skill list command
 //! - skill_install: skill install command
 //! - skill_installed: skill installed command
@@ -21,10 +19,8 @@ mod integration {
     pub mod common;
 
     mod basic;
-    mod build;
     mod cleanup;
     mod link_unlink;
-    mod profile;
     mod skill_diff;
     mod skill_install;
     mod skill_installed;
@@ -35,5 +31,4 @@ mod integration {
     mod skill_validate;
     mod status;
     mod sync;
-    mod update;
 }

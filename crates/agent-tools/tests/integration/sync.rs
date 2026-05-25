@@ -210,3 +210,20 @@ fn test_settings_json_hook_paths_match_sync_target() {
         "settings.json should reference $HOME/.claude/hooks/"
     );
 }
+
+#[test]
+fn test_sync_fails_with_deprecated_config_key() {
+    let env = TestEnv::new();
+    env.create_config(
+        r#"config_version: 1
+auto_deploy_skills: []
+auto_update_on_startup: true
+"#,
+    );
+
+    env.cmd()
+        .args(["sync"])
+        .assert()
+        .failure()
+        .stderr(predicate::str::contains("Deprecated config key"));
+}
