@@ -13,7 +13,7 @@ mod skill_meta;
 #[command(name = "agent-tools")]
 #[command(
     version,
-    about = "CLI tool for managing Claude Code skills and settings"
+    about = "Manage shared Claude/Codex environment settings and skills"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -22,17 +22,8 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Build agent-tools and install to bin/
-    Build,
-
     /// Initialize agent-tools (create directories, setup PATH)
     Init,
-
-    /// Update agent-tools (git pull && cargo build)
-    Update,
-
-    /// Rebase current work onto latest main
-    Rebase,
 
     /// Show current status (links, config validation)
     Status,
@@ -66,49 +57,8 @@ enum Commands {
         command: SkillCommands,
     },
 
-    /// Run startup checks (auto-update + sync) for SessionStart hooks
-    Startup,
-
-    /// Start Claude or Codex
-    Start {
-        #[command(subcommand)]
-        command: StartCommands,
-    },
-
-    /// Start Claude
-    Claude {
-        /// Extra args passed to claude command
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
-    },
-
-    /// Start Codex
-    Codex {
-        /// Extra args passed to codex command
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
-    },
-
     /// Clean up old backups
     Cleanup,
-
-    /// Use a named profile template
-    Use {
-        /// Profile name
-        name: String,
-    },
-
-    /// List available profile names
-    Profiles,
-
-    /// Show current/previous profile state
-    Current,
-
-    /// Manage RunPod from profile-bound config
-    Runpod {
-        #[command(subcommand)]
-        command: RunpodCommands,
-    },
 }
 
 #[derive(Subcommand)]
@@ -196,37 +146,6 @@ enum SkillCommands {
     },
 }
 
-#[derive(Subcommand)]
-enum RunpodCommands {
-    /// Create or reuse a RunPod resource using templates/claude/<profile>/runpod.yaml
-    Up {
-        /// Profile name
-        profile: String,
-    },
-
-    /// Show RunPod resource status for a profile
-    Status {
-        /// Profile name
-        profile: String,
-    },
-}
-
-#[derive(Subcommand)]
-enum StartCommands {
-    /// Start Claude
-    Claude {
-        /// Extra args passed to claude command
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
-    },
-    /// Start Codex
-    Codex {
-        /// Extra args passed to codex command
-        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
-        args: Vec<String>,
-    },
-}
-
 fn main() -> anyhow::Result<()> {
     // Check OS (only macOS and Linux supported)
     #[cfg(not(any(target_os = "macos", target_os = "linux")))]
@@ -237,10 +156,7 @@ fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Build => commands::build::run(),
         Commands::Init => commands::init::run(),
-        Commands::Update => commands::update::run(),
-        Commands::Rebase => commands::rebase::run(),
         Commands::Status => commands::status::run(),
         Commands::Sync { dry_run, prune } => commands::sync::run(dry_run, prune),
         Commands::Link { name } => commands::link::run(&name),
@@ -284,20 +200,6 @@ fn main() -> anyhow::Result<()> {
                 std::process::exit(exit_code);
             }
         },
-        Commands::Startup => commands::startup::run(),
-        Commands::Start { command } => match command {
-            StartCommands::Claude { args } => commands::start::run_claude(&args),
-            StartCommands::Codex { args } => commands::start::run_codex(&args),
-        },
-        Commands::Claude { args } => commands::start::run_claude(&args),
-        Commands::Codex { args } => commands::start::run_codex(&args),
         Commands::Cleanup => commands::cleanup::run(),
-        Commands::Use { name } => commands::profile::use_profile(&name),
-        Commands::Profiles => commands::profile::list_profiles(),
-        Commands::Current => commands::current::run(),
-        Commands::Runpod { command } => match command {
-            RunpodCommands::Up { profile } => commands::runpod::up(&profile),
-            RunpodCommands::Status { profile } => commands::runpod::status(&profile),
-        },
     }
 }
