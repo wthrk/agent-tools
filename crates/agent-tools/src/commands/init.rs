@@ -9,9 +9,10 @@ pub fn run() -> Result<()> {
     let skills_dir = paths::skills_dir()?;
     let bin_dir = agent_tools_home.join("bin");
     let backups_dir = paths::backups_dir()?;
-    let templates_dir = paths::templates_dir()?;
-    let claude_templates_dir = paths::claude_templates_dir()?;
-    let codex_templates_dir = paths::codex_templates_dir()?;
+    let global_dir = agent_tools_home.join("global");
+    let codex_dir = agent_tools_home.join("codex");
+    let codex_agents_dir = codex_dir.join("agents");
+    let state_dir = agent_tools_home.join("state");
 
     println!("{}", "Initializing agent-tools...".green().bold());
     println!();
@@ -22,9 +23,10 @@ pub fn run() -> Result<()> {
         (&skills_dir, "skills directory"),
         (&bin_dir, "bin directory"),
         (&backups_dir, "backups directory"),
-        (&templates_dir, "templates directory"),
-        (&claude_templates_dir, "claude templates directory"),
-        (&codex_templates_dir, "codex templates directory"),
+        (&global_dir, "global directory"),
+        (&codex_dir, "codex directory"),
+        (&codex_agents_dir, "codex agents directory"),
+        (&state_dir, "state directory"),
     ];
 
     for (dir, name) in &dirs {
@@ -50,6 +52,10 @@ manage_settings: false
 
 # Manage ~/.claude/plugins/ (link to ~/.agent-tools/plugins/)
 manage_plugins: false
+manage_claude_md: false
+manage_hooks: false
+manage_codex_config: false
+claude_mcp_servers: {}
 "#;
         fs::write(&config_path, default_config).context("Failed to create config.yaml")?;
         println!("  {} config.yaml created", "✓".green());
